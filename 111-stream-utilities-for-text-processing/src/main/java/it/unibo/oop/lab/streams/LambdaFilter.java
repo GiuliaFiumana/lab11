@@ -7,8 +7,11 @@ import java.awt.GridLayout;
 import java.awt.LayoutManager;
 import java.awt.Toolkit;
 import java.io.Serial;
+import java.util.Arrays;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -32,6 +35,7 @@ import javax.swing.JTextArea;
  * 5) Write the count for each word, e.g. "word word pippo" should output "pippo -> 1 word -> 2"
  *
  */
+
 public final class LambdaFilter extends JFrame {
 
     @Serial
@@ -41,7 +45,33 @@ public final class LambdaFilter extends JFrame {
         /**
          * Commands.
          */
-        IDENTITY("No modifications", Function.identity());
+        IDENTITY("No modifications", Function.identity()),
+
+        LOWERCASE("Convert to lower", String::toLowerCase),
+
+        COUNTCHARS("Count the number of charts", s -> "Num caratteri: " + s.length()),
+
+        COUNTLINES("Count the number of lines", s -> "Num lines: " + s.lines().count()),
+
+        WORDS_ALPHABETICAL("List all words in alphabetical order", s ->
+            Arrays.stream(s.split("\\W+"))
+                .map(String::toLowerCase)
+                .filter(w -> !w.isEmpty())
+                .sorted()
+                .distinct()
+                .collect(Collectors.joining("\n"))
+        ),
+
+        WORD_FREQUENCY("Word frequency", s ->
+            Arrays.stream(s.split("\\W+"))
+                .filter(w -> !w.isEmpty())
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
+                .entrySet()
+                .stream()
+                .sorted(Map.Entry.comparingByKey())
+                .map(e -> e.getKey() + " -> " + e.getValue())
+                .collect(Collectors.joining("\n"))
+        );
 
         private final String commandName;
         private final Function<String, String> fun;
